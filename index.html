@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WheelGo - Simple Vehicle Rental</title>
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+
+    
+    .filter-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      margin: 4px;
+      border: 1px solid #3498db;
+      background-color: #ffffff;
+      color: #3498db;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .filter-btn:hover {
+      background-color: #3498db;
+      color: #ffffff;
+    }
+
+    
+    .vehicle-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      width: 240px;
+      padding: 12px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .card h3 {
+      margin: 10px 0 5px;
+      font-size: 17px;
+    }
+
+    .price-text {
+      color: #27ae60;
+      font-weight: bold;
+      margin: 5px 0 10px;
+    }
+
+    
+    .form-box {
+      background: #ecf0f1;
+      padding: 20px;
+      border-radius: 6px;
+      margin-bottom: 30px;
+    }
+
+    .form-box h2 {
+      margin-top: 0;
+      color: #2c3e50;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .form-group input, 
+    .form-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #bdc3c7;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .submit-btn:hover {
+      background-color: #219150;
+    }
+
+    
+    .history-box h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #bdc3c7;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #34495e;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>WheelGo - Vehicle Rental</h1>
+    
+
+   
+    <div class="filter-box">
+      <button class="filter-btn" onclick="showVehicles('All')">All</button>
+      <button class="filter-btn" onclick="showVehicles('Car')">Cars</button>
+      <button class="filter-btn" onclick="showVehicles('Bike')">Bikes</button>
+      <button class="filter-btn" onclick="showVehicles('Scooter')">Scooters</button>
+    </div>
+
+    <div id="vehicleContainer" class="vehicle-grid"></div>
+
+   
+    <div class="form-box">
+      <h2>Book a Ride</h2>
+      
+      <div class="form-group">
+        <label>Your Name:</label>
+        <input type="text" id="renterName" placeholder="Enter your full name">
+      </div>
+
+      <div class="form-group">
+        <label>Select Vehicle:</label>
+        <select id="vehicleSelect"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Number of Days:</label>
+        <input type="number" id="rentalDays" min="1" value="1">
+      </div>
+
+      <button class="submit-btn" onclick="bookVehicle()">Confirm Booking</button>
+    </div>
+
+    
+    <div class="history-box">
+      <h2>Booking History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Name</th>
+            <th>Vehicle</th>
+            <th>Days</th>
+            <th>Total Cost</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr>
+            <td colspan="5">No bookings made yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    
+    let vehicleList = [
+      { id: 1, name: "Maruti Swift", type: "Car", price: 1200, img: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=400" },
+      { id: 2, name: "Hyundai Creta", type: "Car", price: 2000, img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400" },
+      { id: 3, name: "Royal Enfield 350", type: "Bike", price: 800, img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400" },
+      { id: 4, name: "Honda Activa 6G", type: "Scooter", price: 400, img: "https://images.unsplash.com/photo-1622185135505-2d795003994a?w=400" }
+    ];
+
+    let bookingHistory = [];
+
+    
+    function showVehicles(category) {
+      let container = document.getElementById("vehicleContainer");
+      container.innerHTML = "";
+
+      for (let i = 0; i < vehicleList.length; i++) {
+        let v = vehicleList[i];
+
+       
+        if (category === "All" || v.type === category) {
+          container.innerHTML += `
+            <div class="card">
+              <img src="${v.img}" alt="${v.name}">
+              <h3>${v.name}</h3>
+              <p>Type: ${v.type}</p>
+              <p class="price-text">₹${v.price} / day</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function populateDropdown() {
+      let dropdown = document.getElementById("vehicleSelect");
+      dropdown.innerHTML = "";
+
+      for (let i = 0; i < vehicleList.length; i++) {
+        let v = vehicleList[i];
+        dropdown.innerHTML += `<option value="${v.id}">${v.name} (₹${v.price}/day)</option>`;
+      }
+    }
+
+    
+    function bookVehicle() {
+      let name = document.getElementById("renterName").value;
+      let vehicleId = parseInt(document.getElementById("vehicleSelect").value);
+      let days = parseInt(document.getElementById("rentalDays").value);
+
+      
+      if (name.trim() === "") {
+        alert("Please enter your name!");
+        return;
+      }
+
+      if (isNaN(days) || days <= 0) {
+        alert("Please enter a valid number of days!");
+        return;
+      }
+
+     
+      let selectedVehicle = null;
+      for (let i = 0; i < vehicleList.length; i++) {
+        if (vehicleList[i].id === vehicleId) {
+          selectedVehicle = vehicleList[i];
+          break;
+        }
+      }
+
+      
+      let totalCost = selectedVehicle.price * days;
+      let bookingId = "BK-" + Math.floor(1000 + Math.random() * 9000);
+
+     
+      let newBooking = {
+        id: bookingId,
+        renter: name,
+        vehicle: selectedVehicle.name,
+        days: days,
+        total: totalCost
+      };
+
+      bookingHistory.push(newBooking);
+
+      
+      alert("Booking Confirmed!\nBooking ID: " + bookingId + "\nTotal Amount: ₹" + totalCost);
+
+      // Refresh table and reset form
+      updateTable();
+      document.getElementById("renterName").value = "";
+      document.getElementById("rentalDays").value = "1";
+    }
+
+    
+    function updateTable() {
+      let tableBody = document.getElementById("historyTableBody");
+      tableBody.innerHTML = "";
+
+      for (let i = 0; i < bookingHistory.length; i++) {
+        let b = bookingHistory[i];
+        tableBody.innerHTML += `
+          <tr>
+            <td>${b.id}</td>
+            <td>${b.renter}</td>
+            <td>${b.vehicle}</td>
+            <td>${b.days}</td>
+            <td><strong>₹${b.total}</strong></td>
+          </tr>
+        `;
+      }
+    }
+
+    
+    showVehicles("All");
+    populateDropdown();
+  </script>
+
+</body>
+</html>
